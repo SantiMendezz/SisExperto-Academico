@@ -1,0 +1,264 @@
+{
+  "carrera": "Licenciatura en Sistemas de Información",
+  "plan": "2009",
+  "institucion": "FaCENA - UNNE",
+  "configuracion": {
+    "titulo_intermedio": {
+      "nombre": "Analista Programador Universitario",
+      "sigla": "APU",
+      "anios_ciclo": [1, 2, 3],
+      "total_materias": 17,
+      "requiere_ingles": true
+    },
+    "titulo_grado": {
+      "nombre": "Licenciado en Sistemas de Información",
+      "sigla": "LSI",
+      "total_materias": 29,
+      "requiere_proyecto_final": true,
+      "codigo_proyecto_final": "501"
+    }
+  },
+  "materias": {
+    "101": {
+      "nombre": "Algoritmos y Estructuras de Datos I",
+      "anio": 1,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": [] }
+    },
+    "102": {
+      "nombre": "Álgebra",
+      "anio": 1,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": [] }
+    },
+    "103": {
+      "nombre": "Algoritmos y Estructuras de Datos II",
+      "anio": 1,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": ["101"] },
+      "correlativas_rendir": { "aprobadas": ["101"] }
+    },
+    "104": {
+      "nombre": "Lógica y Matemática Computacional",
+      "anio": 1,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": ["102"] },
+      "correlativas_rendir": { "aprobadas": ["102"] }
+    },
+    "105": {
+      "nombre": "Sistemas y Organizaciones",
+      "anio": 1,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": [] }
+    },
+    "201": {
+      "nombre": "Paradigmas y Lenguajes de Programación",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": ["103"] },
+      "correlativas_rendir": { "aprobadas": ["103"] }
+    },
+    "202": {
+      "nombre": "Arquitectura y Organización de Computadoras",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": ["104"] },
+      "correlativas_rendir": { "aprobadas": ["104"] }
+    },
+    "203": {
+      "nombre": "Cálculo Diferencial e Integral",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": ["102"], "regulares": ["104"] },
+      "correlativas_rendir": { "aprobadas": ["102", "104"] }
+    },
+    "204": {
+      "nombre": "Programación Orientada a Objetos",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["101"],
+        "regulares": ["103", "201"]
+      },
+      "correlativas_rendir": { "aprobadas": ["101", "103", "201"] }
+    },
+    "205": {
+      "nombre": "Sistemas Operativos",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["101"],
+        "regulares": ["103", "202"]
+      },
+      "correlativas_rendir": { "aprobadas": ["101", "103", "202"] }
+    },
+    "206": {
+      "nombre": "Administración y Gestión de Organizaciones",
+      "anio": 2,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": [], "regulares": ["105"] },
+      "correlativas_rendir": { "aprobadas": ["105"] }
+    },
+    "301": {
+      "nombre": "Taller de Programación I",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["103"],
+        "regulares": ["201", "204"]
+      },
+      "correlativas_rendir": { "aprobadas": ["103", "201", "204"] }
+    },
+    "302": {
+      "nombre": "Base de Datos I",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": ["101"], "regulares": ["204"] },
+      "correlativas_rendir": { "aprobadas": ["101", "204"] }
+    },
+    "303": {
+      "nombre": "Ingeniería de Software I",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["105"],
+        "regulares": ["204", "206"]
+      },
+      "correlativas_rendir": { "aprobadas": ["105", "204", "206"] }
+    },
+    "304": {
+      "nombre": "Redes y Comunicaciones",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["103"],
+        "regulares": ["202", "205"]
+      },
+      "correlativas_rendir": { "aprobadas": ["103", "202", "205"] }
+    },
+    "305": {
+      "nombre": "Matemática Discreta",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": {
+        "aprobadas": ["102"],
+        "regulares": ["203", "104"]
+      },
+      "correlativas_rendir": { "aprobadas": ["102", "203", "104"] }
+    },
+    "306": {
+      "nombre": "Investigación Operativa",
+      "anio": 3,
+      "ciclo": 1,
+      "correlativas_cursar": { "aprobadas": ["102"], "regulares": ["203"] },
+      "correlativas_rendir": { "aprobadas": ["102", "203"] }
+    },
+    "401": {
+      "nombre": "Ingeniería de Software II",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": {
+        "aprobadas": ["303"],
+        "regulares": ["301", "206"]
+      },
+      "correlativas_rendir": { "aprobadas": ["303", "301"] }
+    },
+    "402": {
+      "nombre": "Taller de Programación II",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": {
+        "aprobadas": ["301", "302"],
+        "regulares": ["303"]
+      },
+      "correlativas_rendir": { "aprobadas": ["301", "302", "303"] }
+    },
+    "403": {
+      "nombre": "Teoría de la Computación",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["202", "305"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["202", "305"] }
+    },
+    "404": {
+      "nombre": "Base de Datos II",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["302"], "regulares": ["401"] },
+      "correlativas_rendir": { "aprobadas": ["302", "401"] }
+    },
+    "405": {
+      "nombre": "Seguridad Informática",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["205", "304"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["205", "304"] }
+    },
+    "406": {
+      "nombre": "Gestión de Proyectos de Software",
+      "anio": 4,
+      "ciclo": 2,
+      "correlativas_cursar": {
+        "aprobadas": ["303", "306"],
+        "regulares": ["401"]
+      },
+      "correlativas_rendir": { "aprobadas": ["303", "306", "401"] }
+    },
+    "502": {
+      "nombre": "Auditoría de Sistemas",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["401", "405"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["401", "405"] }
+    },
+    "503": {
+      "nombre": "Inteligencia Artificial",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["305", "403"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["305", "403"] }
+    },
+    "504": {
+      "nombre": "Sistemas de Soporte a la Decisión",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["404", "406"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["404", "406"] }
+    },
+    "505": {
+      "nombre": "Legislación y Ética en Informática",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["303"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["303"] }
+    },
+    "506": {
+      "nombre": "Administración de Recursos Informáticos",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["205", "406"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["205", "406"] }
+    },
+    "507": {
+      "nombre": "Seminario de Actualización Profesional",
+      "anio": 5,
+      "ciclo": 2,
+      "correlativas_cursar": { "aprobadas": ["401", "403"], "regulares": [] },
+      "correlativas_rendir": { "aprobadas": ["401", "403"] }
+    },
+    "501": {
+      "nombre": "Proyecto Final de Carrera",
+      "anio": 5,
+      "ciclo": 2,
+      "es_proyecto_final": true,
+      "correlativas_cursar": {
+        "aprobadas": [],
+        "regulares": ["401", "404", "405"]
+      },
+      "correlativas_rendir": { "aprobadas": ["TODAS_LAS_ANTERIORES"] }
+    }
+  }
+}
