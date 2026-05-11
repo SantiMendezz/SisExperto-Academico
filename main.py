@@ -1,23 +1,23 @@
 """
-main.py — Interfaz de línea de comandos del Agente Académico LSI.
+main.py — Interfaz de línea de comandos del Sistema Experto Académico LSI.
 FaCENA - UNNE | Plan de Estudio 2009
 
 Uso:
     python main.py                        # historial vacío
     python main.py --perfil primer_anio   # historial de ejemplo
+    python main.py --interactivo          # ingresar historial manualmente
 """
 import json
 import argparse
 import sys
 import os
 
-# Forzar UTF-8 en la salida estándar (necesario en Windows)
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from src.reglas import MotorInferencia
+from src.reglas import BaseDeConocimiento, MotorInferencia
 from src.agente import AgenteAcademico
 from src.pos_data import HISTORIALES
 
@@ -25,14 +25,17 @@ PLAN_PATH = os.path.join(os.path.dirname(__file__), "data", "plan_lsi.json")
 
 BANNER = """
 +--------------------------------------------------------------+
-|      AGENTE ACADEMICO - Licenciatura en Sistemas de          |
-|          Informacion  |  Plan 2009  |  FaCENA - UNNE         |
+|   SISTEMA EXPERTO ACADÉMICO — Licenciatura en Sistemas de    |
+|        Información  |  Plan 2009  |  FaCENA - UNNE           |
 +--------------------------------------------------------------+
-  Escribi /ayuda para ver los comandos disponibles.
-  Escribi 'salir' para terminar la sesion.
+|  Componentes del SE:                                         |
+|    • Base de Conocimiento : Plan de Estudio LSI 2009         |
+|    • Memoria de Trabajo   : Historial académico del alumno   |
+|    • Motor de Inferencia  : Encadenamiento hacia adelante    |
++--------------------------------------------------------------+
+  Escribí /ayuda para ver los comandos disponibles.
+  Escribí 'salir' para terminar la sesión.
 """
-
-ESTADOS_VALIDOS = {"APROBADA", "REGULAR", "LIBRE"}
 
 
 def cargar_plan(path: str) -> dict:
@@ -41,8 +44,8 @@ def cargar_plan(path: str) -> dict:
 
 
 def ingresar_historial_interactivo(plan: dict) -> dict:
-    """Permite al alumno ingresar su historial materia por materia."""
-    print("\n📋 Ingreso de historial académico")
+    """Permite al alumno ingresar su historial materia por materia (hechos de la MT)."""
+    print("\n📋 Ingreso de hechos — Memoria de Trabajo")
     print("   Para cada materia indicá: A (Aprobada) / R (Regular) / L (Libre) / Enter para omitir\n")
     historial = {}
 
@@ -62,28 +65,22 @@ def ingresar_historial_interactivo(plan: dict) -> dict:
             if raw == "":
                 break
             if raw in ("A", "APROBADA"):
-                historial[cod] = "APROBADA"
-                break
+                historial[cod] = "APROBADA"; break
             elif raw in ("R", "REGULAR"):
-                historial[cod] = "REGULAR"
-                break
+                historial[cod] = "REGULAR"; break
             elif raw in ("L", "LIBRE"):
-                historial[cod] = "LIBRE"
-                break
+                historial[cod] = "LIBRE"; break
             else:
                 print("    ⚠️  Ingresá A, R, L o Enter para omitir.")
 
-    # Inglés Técnico Informático (prueba de suficiencia)
     while True:
         raw = input("\n  Inglés Técnico Informático (prueba de suficiencia) A/R/Enter: ").strip().upper()
         if raw == "":
             break
         if raw in ("A", "APROBADA"):
-            historial["INGLES"] = "APROBADA"
-            break
+            historial["INGLES"] = "APROBADA"; break
         elif raw in ("R", "REGULAR"):
-            historial["INGLES"] = "REGULAR"
-            break
+            historial["INGLES"] = "REGULAR"; break
         else:
             print("    ⚠️  Ingresá A, R o Enter para omitir.")
 
@@ -91,7 +88,6 @@ def ingresar_historial_interactivo(plan: dict) -> dict:
 
 
 def loop_principal(agente: AgenteAcademico, historial: dict):
-    """Ciclo principal de interacción con el agente."""
     while True:
         try:
             entrada = input("\n> ").strip()
@@ -101,7 +97,6 @@ def loop_principal(agente: AgenteAcademico, historial: dict):
 
         if not entrada:
             continue
-
         if entrada.lower() in ("salir", "exit", "quit"):
             print("👋 Hasta luego. ¡Éxitos en tus estudios!")
             break
@@ -112,7 +107,7 @@ def loop_principal(agente: AgenteAcademico, historial: dict):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Agente Académico LSI - FaCENA UNNE"
+        description="Sistema Experto Académico LSI - FaCENA UNNE"
     )
     parser.add_argument(
         "--perfil",
@@ -127,24 +122,28 @@ def main():
     )
     args = parser.parse_args()
 
+    # ---------------------------------------------------------------
+    # Inicializar componentes del Sistema Experto
+    # ---------------------------------------------------------------
     plan = cargar_plan(PLAN_PATH)
-    motor = MotorInferencia(plan)
-    agente = AgenteAcademico(motor)
+    bc   = BaseDeConocimiento(plan)   # Base de Conocimiento
+    mi   = MotorInferencia(bc)        # Motor de Inferencia
+    agente = AgenteAcademico(mi)      # Agente (interfaz de usuario)
 
     print(BANNER)
     print(f"  Plan: {plan.get('plan')} | Institución: {plan.get('institucion')}")
-    print(f"  Materias cargadas: {len(plan['materias'])}\n")
+    print(f"  Reglas (materias) cargadas en la BC: {len(plan['materias'])}\n")
 
-    # Determinar historial
+    # Determinar historial (hechos iniciales de la Memoria de Trabajo)
     if args.perfil:
         historial = dict(HISTORIALES[args.perfil])
-        print(f"  ✔ Perfil de ejemplo cargado: '{args.perfil}' ({len(historial)} materias registradas)")
+        print(f"  ✔ MT cargada con perfil '{args.perfil}' ({len(historial)} hecho(s) registrado(s))")
     elif args.interactivo:
         historial = ingresar_historial_interactivo(plan)
-        print(f"\n  ✔ Historial cargado: {len(historial)} materias registradas.")
+        print(f"\n  ✔ MT cargada: {len(historial)} hecho(s) registrado(s).")
     else:
         historial = {}
-        print("  ℹ️  Sin historial inicial. Usá --perfil o --interactivo para cargar datos.")
+        print("  ℹ️  MT vacía. Usá --perfil o --interactivo para cargar hechos.")
         print("  ℹ️  O consultá /ayuda para ver los comandos.\n")
 
     loop_principal(agente, historial)

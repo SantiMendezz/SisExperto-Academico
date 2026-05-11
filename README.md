@@ -1,214 +1,202 @@
-# Agente Académico LSI — FaCENA UNNE
+# Sistema Experto Académico — LSI Plan 2009 · FaCENA UNNE
 
-Agente inteligente basado en reglas para la gestión académica de la carrera
-**Licenciatura en Sistemas de Información (LSI)** — Plan de Estudio 2009.
-
----
-
-## Requisitos
-
-- Python 3.8 o superior
-- Sin dependencias externas
+> Proyecto desarrollado para la asignatura **Inteligencia Artificial** · 2026  
+> Dra. Sonia I. Mariño · FaCENA - UNNE
 
 ---
 
-## Uso
+## ¿Qué es este proyecto?
 
-```bash
-# Sin historial inicial
-python main.py
+Es un **Sistema Experto (SE) basado en reglas** que asesora a alumnos de la *Licenciatura en Sistemas de Información* (Plan 2009, FaCENA-UNNE) sobre su situación académica.
 
-# Con un perfil de ejemplo precargado
-python main.py --perfil <nombre_perfil>
+Dado el historial de un alumno (materias aprobadas y regulares), el SE aplica las reglas del plan de estudio mediante **encadenamiento hacia adelante** (*forward chaining*) para determinar:
 
-# Ingreso manual materia por materia
-python main.py --interactivo
+- Qué materias puede **cursar**.
+- En qué materias puede **rendir examen final**.
+- Cuánto le falta para el título intermedio **APU** o el título de grado **LSI**.
+- Si su historial tiene **inconsistencias** respecto a las correlativas.
+
+---
+
+## Arquitectura del Sistema Experto
+
+El SE implementa los tres componentes clásicos descritos en la bibliografía de la cátedra (Castillo et al., 1996; Mariño, 2019):
+
+```
+┌─────────────────────────────────────────────────┐
+│              SISTEMA EXPERTO ACADÉMICO          │
+│                                                 │
+│  ┌──────────────────────┐                       │
+│  │  BASE DE CONOCIMIENTO│  plan_lsi.json        │
+│  │  (reglas IF-THEN)    │  30 materias          │
+│  │                      │  correlativas         │
+│  └──────────┬───────────┘                       │
+│             │ reglas                            │
+│  ┌──────────▼───────────┐                       │
+│  │  MOTOR DE INFERENCIA │  reglas.py            │
+│  │  (Forward Chaining)  │  Modus Ponens         │
+│  │  Emparejar→Selec.    │  5 reglas de dominio  │
+│  │  →Ejecutar           │                       │
+│  └──────────┬───────────┘                       │
+│             │ conclusiones                      │
+│  ┌──────────▼───────────┐                       │
+│  │  MEMORIA DE TRABAJO  │  historial del alumno │
+│  │  (hechos/evidencias) │  materia → estado     │
+│  └──────────────────────┘                       │
+│                                                 │
+│  ┌──────────────────────┐                       │
+│  │  AGENTE / INTERFAZ   │  agente.py + main.py  │
+│  │  (Subsistema de      │  comandos de texto    │
+│  │   Explicación)       │                       │
+│  └──────────────────────┘                       │
+└─────────────────────────────────────────────────┘
 ```
 
----
+### Componentes y archivos
 
-## Comandos del agente
-
-Una vez iniciado el programa, los comandos disponibles son:
-
-| Comando | Descripción |
-|---|---|
-| `/materias_disponibles` | Lista las materias habilitadas para cursar según el historial. |
-| `/que_puedo_rendir` | Lista las materias en las que se puede rendir examen final. |
-| `/estado_apu` | Muestra el progreso hacia el título intermedio (APU). |
-| `/estado_grado` | Muestra el progreso hacia el título de grado (LSI). |
-| `/ver_historial` | Muestra el historial académico actual agrupado por año. |
-| `/validar_historial` | Detecta inconsistencias en el historial (correlativas rotas). |
-| `/ayuda` | Muestra el listado de comandos. |
-| `salir` | Termina la sesión. |
-
----
-
-## Perfiles de ejemplo precargados
-
-Se usan con `--perfil <nombre>`. Cada perfil simula el historial de un alumno en distinto punto de la carrera.
-
-### `nuevo` — Sin materias registradas
-Historial vacío. Útil para ver qué materias están disponibles desde cero.
-
-> Disponible para cursar: todas las materias de 1er año sin correlativas (101, 102, 105).
-
----
-
-### `primer_anio` — Finalizando 1er año
-
-| Cód. | Materia | Estado |
+| Componente del SE | Archivo | Descripción |
 |---|---|---|
-| 101 | Algoritmos y Estructuras de Datos I | APROBADA |
-| 102 | Álgebra | APROBADA |
-| 103 | Algoritmos y Estructuras de Datos II | REGULAR |
-| 104 | Lógica y Matemática Computacional | REGULAR |
-| 105 | Sistemas y Organizaciones | APROBADA |
-
-> Puede cursar: materias de 2do año (201, 202, 203, 206).  
-> Puede rendir final: 103 y 104.
-
----
-
-### `segundo_anio` — Finalizando 2do año
-
-| Cód. | Materia | Estado |
-|---|---|---|
-| 101 | Algoritmos y Estructuras de Datos I | APROBADA |
-| 102 | Álgebra | APROBADA |
-| 103 | Algoritmos y Estructuras de Datos II | APROBADA |
-| 104 | Lógica y Matemática Computacional | APROBADA |
-| 105 | Sistemas y Organizaciones | APROBADA |
-| 201 | Paradigmas y Lenguajes de Programación | APROBADA |
-| 202 | Arquitectura y Organización de Computadoras | APROBADA |
-| 203 | Cálculo Diferencial e Integral | REGULAR |
-| 204 | Programación Orientada a Objetos | APROBADA |
-| 205 | Sistemas Operativos | REGULAR |
-| 206 | Administración y Gestión de Organizaciones | APROBADA |
-
-> Puede cursar: materias de 3er año (301, 302, 303, 304, 305, 306).  
-> Puede rendir final: 203 y 205.
+| Base de Conocimiento | `data/plan_lsi.json` | Plan de estudio: 30 materias con sus correlativas (reglas IF-THEN del dominio) |
+| Memoria de Trabajo | `src/reglas.py` → `MemoriaDeTrabajo` | Hechos del caso: historial académico del alumno (materia → APROBADA/REGULAR/LIBRE) |
+| Motor de Inferencia | `src/reglas.py` → `MotorInferencia` | Aplica encadenamiento hacia adelante sobre la MT usando las reglas de la BC |
+| Base de Conocimiento (carga) | `src/reglas.py` → `BaseDeConocimiento` | Carga y expone las reglas desde el JSON |
+| Subsistema de Explicación | `src/agente.py` → `AgenteAcademico` | Presenta las conclusiones del motor al usuario |
+| Interfaz de Usuario | `src/main.py` | CLI interactiva con comandos |
+| Datos de ejemplo | `src/pos_data.py` | Historiales de prueba y utilidades de formato |
 
 ---
 
-### `apu_completo` — Primer Ciclo completo (listo para APU)
+## Reglas del dominio (Base de Conocimiento)
 
-Todas las materias de 1°, 2° y 3° año aprobadas + Inglés Técnico acreditado.
+Las reglas siguen la forma **SI premisa ENTONCES conclusión** (Modus Ponens):
 
-| Cód. | Materia | Estado |
-|---|---|---|
-| 101 | Algoritmos y Estructuras de Datos I | APROBADA |
-| 102 | Álgebra | APROBADA |
-| 103 | Algoritmos y Estructuras de Datos II | APROBADA |
-| 104 | Lógica y Matemática Computacional | APROBADA |
-| 105 | Sistemas y Organizaciones | APROBADA |
-| 201 | Paradigmas y Lenguajes de Programación | APROBADA |
-| 202 | Arquitectura y Organización de Computadoras | APROBADA |
-| 203 | Cálculo Diferencial e Integral | APROBADA |
-| 204 | Programación Orientada a Objetos | APROBADA |
-| 205 | Sistemas Operativos | APROBADA |
-| 206 | Administración y Gestión de Organizaciones | APROBADA |
-| 301 | Taller de Programación I | APROBADA |
-| 302 | Base de Datos I | APROBADA |
-| 303 | Ingeniería de Software I | APROBADA |
-| 304 | Redes y Comunicaciones | APROBADA |
-| 305 | Matemática Discreta | APROBADA |
-| 306 | Investigación Operativa | APROBADA |
-| — | Inglés Técnico Informático | APROBADA |
+```
+Regla 1 — Cursada:
+  SI aprobadas(correlativas_cursar.aprobadas)
+     ∧ regulares(correlativas_cursar.regulares)
+  ENTONCES alumno_puede_cursar(materia)
 
-> Título APU: ✔ Requisitos cumplidos.  
-> Puede cursar: materias de 4to año y algunas de 5to (401, 402, 403, 405, 505).
+Regla 2 — Examen Final:
+  SI estado(materia) = REGULAR
+     ∧ aprobadas(correlativas_rendir.aprobadas)
+  ENTONCES alumno_puede_rendir_final(materia)
 
----
+Regla 3 — APU:
+  SI aprobadas(todas_materias_años_1_a_3)
+     ∧ ingles_tecnico = APROBADA
+  ENTONCES alumno_habilitado_titulo_APU
 
-## Plan de Estudio 2009 — Materias completas
+Regla 4 — LSI:
+  SI aprobadas(todas_29_materias)
+     ∧ proyecto_final = APROBADO
+  ENTONCES alumno_habilitado_titulo_LSI
 
-### Primer Ciclo — Analista Programador Universitario (APU)
-> 17 materias + prueba de suficiencia de Inglés Técnico Informático
+Regla 5 — Coherencia:
+  SI estado(materia) = APROBADA
+     ∧ ¬aprobada(alguna_correlativa_requerida)
+  ENTONCES inconsistencia_detectada(materia)
+```
 
-#### 1er Año
+### Estrategia de inferencia: Encadenamiento hacia Adelante
 
-| Cód. | Materia | Corr. Cursar | Corr. Rendir |
-|---|---|---|---|
-| 101 | Algoritmos y Estructuras de Datos I | — | — |
-| 102 | Álgebra | — | — |
-| 103 | Algoritmos y Estructuras de Datos II | Regular: 101 | Aprobada: 101 |
-| 104 | Lógica y Matemática Computacional | Regular: 102 | Aprobada: 102 |
-| 105 | Sistemas y Organizaciones | — | — |
+El Motor de Inferencia recorre **todas las reglas** de la BC y, para cada una, verifica si los antecedentes se satisfacen en la Memoria de Trabajo. Si la premisa es verdadera, la regla se **dispara** y su conclusión se agrega al conjunto de resultados. Este proceso sigue el ciclo clásico:
 
-#### 2do Año
-
-| Cód. | Materia | Corr. Cursar | Corr. Rendir |
-|---|---|---|---|
-| 201 | Paradigmas y Lenguajes de Programación | Regular: 103 | Aprobada: 103 |
-| 202 | Arquitectura y Organización de Computadoras | Regular: 104 | Aprobada: 104 |
-| 203 | Cálculo Diferencial e Integral | Aprobada: 102 / Regular: 104 | Aprobada: 102, 104 |
-| 204 | Programación Orientada a Objetos | Aprobada: 101 / Regular: 103, 201 | Aprobada: 101, 103, 201 |
-| 205 | Sistemas Operativos | Aprobada: 101 / Regular: 103, 202 | Aprobada: 101, 103, 202 |
-| 206 | Administración y Gestión de Organizaciones | Regular: 105 | Aprobada: 105 |
-
-#### 3er Año
-
-| Cód. | Materia | Corr. Cursar | Corr. Rendir |
-|---|---|---|---|
-| 301 | Taller de Programación I | Aprobada: 103 / Regular: 201, 204 | Aprobada: 103, 201, 204 |
-| 302 | Base de Datos I | Aprobada: 101 / Regular: 204 | Aprobada: 101, 204 |
-| 303 | Ingeniería de Software I | Aprobada: 105 / Regular: 204, 206 | Aprobada: 105, 204, 206 |
-| 304 | Redes y Comunicaciones | Aprobada: 103 / Regular: 202, 205 | Aprobada: 103, 202, 205 |
-| 305 | Matemática Discreta | Aprobada: 102 / Regular: 104, 203 | Aprobada: 102, 104, 203 |
-| 306 | Investigación Operativa | Aprobada: 102 / Regular: 203 | Aprobada: 102, 203 |
-
----
-
-### Segundo Ciclo — Licenciado en Sistemas de Información (LSI)
-> 12 materias adicionales + Proyecto Final de Carrera
-
-#### 4to Año
-
-| Cód. | Materia | Corr. Cursar | Corr. Rendir |
-|---|---|---|---|
-| 401 | Ingeniería de Software II | Aprobada: 303 / Regular: 301, 206 | Aprobada: 303, 301 |
-| 402 | Taller de Programación II | Aprobada: 301, 302 / Regular: 303 | Aprobada: 301, 302, 303 |
-| 403 | Teoría de la Computación | Aprobada: 202, 305 | Aprobada: 202, 305 |
-| 404 | Base de Datos II | Aprobada: 302 / Regular: 401 | Aprobada: 302, 401 |
-| 405 | Seguridad Informática | Aprobada: 205, 304 | Aprobada: 205, 304 |
-| 406 | Gestión de Proyectos de Software | Aprobada: 303, 306 / Regular: 401 | Aprobada: 303, 306, 401 |
-
-#### 5to Año
-
-| Cód. | Materia | Corr. Cursar | Corr. Rendir |
-|---|---|---|---|
-| 502 | Auditoría de Sistemas | Aprobada: 401, 405 | Aprobada: 401, 405 |
-| 503 | Inteligencia Artificial | Aprobada: 305, 403 | Aprobada: 305, 403 |
-| 504 | Sistemas de Soporte a la Decisión | Aprobada: 404, 406 | Aprobada: 404, 406 |
-| 505 | Legislación y Ética en Informática | Aprobada: 303 | Aprobada: 303 |
-| 506 | Administración de Recursos Informáticos | Aprobada: 205, 406 | Aprobada: 205, 406 |
-| 507 | Seminario de Actualización Profesional | Aprobada: 401, 403 | Aprobada: 401, 403 |
-| 501 | Proyecto Final de Carrera | Regular: 401, 404, 405 | Todas las materias aprobadas |
+```
+Emparejar reglas → Conjunto de Conflicto → Seleccionar → Ejecutar
+```
 
 ---
 
 ## Estructura del proyecto
 
 ```
-chat_bot_lsi/
-├── main.py              # Punto de entrada (CLI interactiva)
+IA-ACADEMICA/
 ├── data/
-│   └── plan_lsi.json    # Base de conocimiento (Plan 2009)
-└── src/
-    ├── agente.py        # Agente: procesa comandos y genera respuestas
-    ├── reglas.py        # Motor de inferencia (encadenamiento hacia adelante)
-    └── pos_data.py      # Historiales de ejemplo y utilidades de presentación
+│   └── plan_lsi.json        ← Base de Conocimiento (reglas del dominio)
+├── src/
+│   ├── reglas.py            ← MemoriaDeTrabajo + BaseDeConocimiento + MotorInferencia
+│   ├── agente.py            ← AgenteAcademico (Subsistema de Explicación)
+│   └── pos_data.py          ← Historiales de ejemplo y utilidades de formato
+├── main.py                  ← Punto de entrada (interfaz CLI)
+└── README.md
 ```
 
 ---
 
-## Reglas del dominio
+## Instalación y uso
 
-| Regla | Descripción |
+**Requisitos:** Python 3.10 o superior (no se requieren dependencias externas).
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/SantiMendezz/SisExperto-Academico
+cd SisExperto-Academico
+
+# Ejecutar con historial vacío
+python main.py
+
+# Ejecutar con un perfil de ejemplo
+python main.py --perfil primer_anio
+python main.py --perfil segundo_anio
+python main.py --perfil apu_completo
+
+# Ingresar el historial manualmente (materia por materia)
+python main.py --interactivo
+```
+
+### Comandos disponibles en la CLI
+
+| Comando | Qué hace |
 |---|---|
-| **Cursada** | Para cursar X: correlativas en estado APROBADA o REGULAR según el plan. |
-| **Examen Final** | Para rendir X: la materia debe estar REGULAR y sus correlativas de examen APROBADAS. |
-| **APU** | 17 materias de 1°, 2° y 3° año aprobadas + Inglés Técnico acreditado. |
-| **LSI** | 29 materias aprobadas + defensa del Proyecto Final de Carrera (501). |
-| **Proyecto Final** | Para rendir: todas las demás materias del plan deben estar APROBADAS. |
+| `/materias_disponibles` | Aplica Regla 1: materias habilitadas para cursar |
+| `/que_puedo_rendir` | Aplica Regla 2: materias habilitadas para examen final |
+| `/estado_apu` | Aplica Regla 3: progreso hacia el título de APU |
+| `/estado_grado` | Aplica Regla 4: progreso hacia el título de LSI |
+| `/validar_historial` | Aplica Regla 5: detecta inconsistencias en el historial |
+| `/ver_historial` | Muestra los hechos actuales de la Memoria de Trabajo |
+| `/ayuda` | Lista todos los comandos |
+| `salir` | Finaliza la sesión |
+
+---
+
+## Ejemplo de sesión
+
+```
+> /materias_disponibles
+
+✅ Materias habilitadas para CURSAR:
+
+  [2do Año — Primer Ciclo (APU)]
+    → Paradigmas y Lenguajes de Programación  (Cód. 201)
+    → Arquitectura y Organización de Computadoras  (Cód. 202)
+
+   [Motor de Inferencia: 2 regla(s) disparada(s)]
+
+> /validar_historial
+
+✅ La Memoria de Trabajo no presenta inconsistencias con la Base de Conocimiento.
+```
+
+---
+
+## Base teórica
+
+Este proyecto implementa los conceptos del **Tema 3 — Inteligencia Artificial Simbólica** de la asignatura:
+
+- **SE basado en reglas**: la BC almacena reglas `SI-ENTONCES`; la MT contiene los hechos del caso actual (Giarratano y Riley, 1998).
+- **Modus Ponens / Forward Chaining**: el motor analiza de premisa a conclusión; si la premisa es verdadera, la conclusión se incorpora como nuevo hecho (Castillo et al., 1996).
+- **Memoria de Trabajo**: objeto-atributo-valor `(materia, estado, APROBADA)` que guía la ejecución de las reglas.
+- **Subsistema de Explicación**: el agente expone las reglas disparadas junto con las conclusiones, permitiendo al usuario entender el razonamiento del SE.
+- **Control de coherencia**: la Regla 5 detecta hechos contradictorios entre sí o con las reglas de la BC (Castillo et al., 1996).
+
+### Referencias
+
+- Castillo, E.; Gutiérrez, J. M.; Hadi, A. S. (1996). *Sistemas expertos y modelos de redes probabilísticas*. Academia de Ingeniería.
+- Mariño, S. I. (2019). *Modelo de gestión de conocimiento como apoyo a la toma de decisiones basado en una tecnología inteligente*. UNNE.
+- Russell, S.; Norvig, P. (2008). *Inteligencia Artificial: Un Enfoque Moderno* (2ª ed.). Pearson Education.
+
+---
+
+## Autores
+
+Proyecto desarrollado para la asignatura Inteligencia Artificial · FaCENA UNNE · 2026.
