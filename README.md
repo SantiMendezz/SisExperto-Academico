@@ -1,7 +1,7 @@
 # Sistema Experto Académico — LSI Plan 2009 · FaCENA UNNE
 
 > Proyecto desarrollado para la asignatura **Inteligencia Artificial** · 2026  
-> Dra. Sonia I. Mariño · FaCENA - UNNE
+>  FaCENA - UNNE
 
 ---
 
